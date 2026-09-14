@@ -379,7 +379,7 @@ for T in (Dec32, Dec64, Dec128)
         @test round(Bool, T(0.5), m) === r
     end
     @test round(Bool, T(-0.5), RoundNearestTiesUp) === false
-    for Ti in (Integer,Int8,UInt8,Int16,UInt16,Int32,UInt32,Int64,UInt64,Int128,UInt128)
+    for Ti in (Integer,Signed,Unsigned,Int8,UInt8,Int16,UInt16,Int32,UInt32,Int64,UInt64,Int128,UInt128)
         if Ti != Integer
             @test parse(T, "17") == T(Ti(17)) == Ti(17) == Ti(T(17))
         end
