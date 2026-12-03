@@ -33,6 +33,13 @@ jobs:
           - version: "1"
             os: ubuntu-24.04-arm
             arch: aarch64
+          # latest Julia prerelease (alpha/beta/rc); failures show up before the release
+          - version: "pre"
+            os: ubuntu-24.04-arm
+            arch: aarch64
+          - version: "pre"
+            os: ubuntu-latest
+            arch: x64
           # 32-bit Linux
           - version: "min"
             os: ubuntu-latest
