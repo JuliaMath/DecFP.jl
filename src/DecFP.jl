@@ -110,12 +110,18 @@ else
     Base.bswap(x::Dec32) = reinterpret(Dec32, bswap(reinterpret(UInt32, x)))
     Base.bswap(x::Dec64) = reinterpret(Dec64, bswap(reinterpret(UInt64, x)))
 end
+# libbid (DecFP_jll) is built without alignment for its 128-bit type (a struct of two 64-bit words, see
+# Yggdrasil's align.patch), so it takes and returns it in two 64-bit registers. A `struct { UInt128 }` is
+# passed differently by Julia >= 1.14 on aarch64 (as a 16-byte aligned aggregate, in an even register
+# pair), which breaks every call with a 128-bit argument after a 64-bit one. Declare the type the way
+# the library sees it; the bit pattern is the same (little-endian: low word first).
 struct Dec128 <: DecimalFloatingPoint
-    x::UInt128
-    Base.reinterpret(::Type{Dec128}, x::UInt128) = new(x)
+    lo::UInt64
+    hi::UInt64
+    Base.reinterpret(::Type{Dec128}, x::UInt128) = new(x % UInt64, (x >> 64) % UInt64)
 end
-Base.reinterpret(::Type{UInt128}, x::Dec128) = x.x
-Base.bswap(x::Dec128) = reinterpret(Dec128, bswap(x.x))
+Base.reinterpret(::Type{UInt128}, x::Dec128) = (UInt128(x.hi) << 64) | x.lo
+Base.bswap(x::Dec128) = reinterpret(Dec128, bswap(reinterpret(UInt128, x)))
 
 for w in (32,64,128)
     BID = Symbol(string("Dec",w))
