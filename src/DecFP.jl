@@ -575,6 +575,7 @@ for (RM, f) in ((RoundingMode{:ToZero}, :trunc), (RoundingMode{:Down}, :floor), 
     @eval Base.round(::Type{Signed}, x::DecimalFloatingPoint, r::$RM) = round(Int, x, r)
     @eval Base.round(::Type{Unsigned}, x::DecimalFloatingPoint, r::$RM) = round(UInt, x, r)
     @eval Base.round(::Type{Integer}, x::DecimalFloatingPoint, r::$RM) = round(Int, x, r)
+    @eval Base.round(::Type{Bool}, x::DecimalFloatingPoint, r::$RM) = Bool(round(x, r))
 
     @eval function Base.round(::Type{I}, x::DecimalFloatingPoint, r::$RM) where {I<:Integer}
         x′ = round(x, r)
