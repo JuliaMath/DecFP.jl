@@ -571,16 +571,17 @@ end # widths w
 
 Base.round(x::DecimalFloatingPoint, ::RoundingMode{:FromZero}) = signbit(x) ? floor(x) : ceil(x)
 
-for RM in (RoundingMode{:ToZero}, RoundingMode{:Down}, RoundingMode{:Up})
+for (RM, f) in ((RoundingMode{:ToZero}, :trunc), (RoundingMode{:Down}, :floor), (RoundingMode{:Up}, :ceil))
     @eval Base.round(::Type{Signed}, x::DecimalFloatingPoint, r::$RM) = round(Int, x, r)
     @eval Base.round(::Type{Unsigned}, x::DecimalFloatingPoint, r::$RM) = round(UInt, x, r)
     @eval Base.round(::Type{Integer}, x::DecimalFloatingPoint, r::$RM) = round(Int, x, r)
-end
-function Base.round(::Type{I}, x::DecimalFloatingPoint, r::RoundingMode) where {I<:Integer}
-    x′ = round(x, r)
-    (Base.hastypemax(I) ? typemin(I) <= x′ <= typemax(I) : isfinite(x′)) || throw(InexactError(:round, I, x))
-    _, s, e = sigexp(x′)
-    return I(flipsign(s * I(10)^e, x))
+
+    @eval function Base.round(::Type{I}, x::DecimalFloatingPoint, r::$RM) where {I<:Integer}
+        x′ = round(x, r)
+        (Base.hastypemax(I) ? typemin(I) <= x′ <= typemax(I) : isfinite(x′)) || throw(InexactError($(QuoteNode(f)), I, x))
+        _, s, e = sigexp(x′)
+        return I(flipsign(s * I(10)^e, x))
+    end
 end
 
 # Julia < 1.11 lacks the generic `trunc/floor/ceil(::Type{T}, x) = round(T, x, mode)` fallbacks
